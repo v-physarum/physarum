@@ -9,16 +9,17 @@ const LIBRARY_PREFIX: &str = "libph_beans-";
 const LIBRARY_EXTENSION: &str = "rlib";
 const OUT_DIRECTORY: &str = "out";
 
-/// Newest `ph_beans` rlib next to this test binary.
+/// Newest `ph_beans` rlib built for this test binary.
 ///
-/// Cargo puts it in the binary's own directory, or in a sibling
-/// `<hash>/out` directory of the same package.
+/// Cargo puts it in the binary's own directory, or in a `<hash>/out`
+/// directory of the `ph_beans` package, beside the package of this binary.
 pub fn library() -> PathBuf {
     let exe = std::env::current_exe().expect("test binary path");
     let own = exe.parent().expect("test binary directory");
     let mut found = rlibs(own);
-    let package = own.parent().and_then(Path::parent);
-    for unit in package
+    let packages = own.parent().and_then(Path::parent).and_then(Path::parent);
+    for unit in packages
+        .map(|dir| dir.join(CRATE))
         .and_then(|dir| dir.read_dir().ok())
         .into_iter()
         .flatten()

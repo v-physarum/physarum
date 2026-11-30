@@ -8,29 +8,36 @@
 
 extern crate self as ph_beans;
 
-pub mod bean;
-pub mod borrow;
-pub mod context;
-pub mod core;
-pub mod descriptor;
-pub mod filter;
-pub mod query;
+pub mod common;
+pub mod container;
 
-pub use bean::{
-    BeanInfo, EventInfo, FromParent, Info, Module, NoState, OfInject, OfParent, OfProvide,
+pub use common::borrow::{Ix, Off, Take};
+pub use container::bean::instance::{Nested, Owned, Slot};
+pub use container::bean::{
+    At, BeanInfo, Dyn, DynObject, EventInfo, Filter, FromParent, Get, Info, Marker, Module, Mut,
+    NoState, OfInject, OfParent, OfProvide, Persist, Primitive, Property, PropertyValue,
+    ProvidesDesc, State, StateValue, StateValueMut, Virtual,
 };
-pub use borrow::{At, Ix, Off, Take, TakeMany};
-pub use context::{
-    CarrierDesc, Context, ContextTick, Ctx, DeferState, End, EventBuf, Full, Group, Head, List,
-    MAX_MAP_SYSTEMS, MapEntry, MapList, NoSystems, Owned, Pipe, ScopeHost, StartDesc,
-};
-pub use descriptor::{
-    Accessors, ClaimDesc, ClaimError, Descriptor, Dyn, DynObject, FilterError, Get, Idle, Live,
-    Marker, ModuleDesc, Mut, NeedBuild, NeedInit, OpDesc, OpOk, PipelineError, PipelineOk, State,
+pub use container::bean::{Buffer, Entry};
+pub use container::operators::apply::{Applied, Applies, ApplyStep, Operator};
+pub use container::operators::build::{
+    Built, ModuleDesc, NeedBuild, NeedInit, PipelineError, PipelineOk, Run, Setup, Tick, Update,
     Valid, WarnUnusedArgs,
 };
-pub use filter::{
-    And, ApplyFilter, Bit, BitIx, Dense, EmitBit, EmitIx, EmitMask, EventReg, Gate, HostedBy,
-    InReg, NestOk, Not, On, Or, PathNode, PathStep, PathStrategy, SlotOf, Sparse,
+pub use container::operators::destroy::{Destroy, OnDestroy};
+pub use container::operators::filter::FilterError;
+pub use container::operators::filter::ast::{And, ApplyFilter, NestOk, No, Not, On, Or, Yes};
+pub use container::operators::filter::event::{
+    Bit, BitIx, DeferState, EmitBit, EmitIx, EmitMask, EventBuf, EventReg, HostedBy, InReg,
+    ScopeHost, SlotOf,
 };
-pub use query::{Built, Claim, ClaimShape, Init, Node, Query, Setup, Slot, Tick, Update};
+pub use container::operators::filter::event::{EventSlot, NoBit};
+pub use container::operators::init::ErrorCode;
+pub use container::operators::init::{Init, Query, StartDesc};
+pub use container::operators::map::{
+    CarrierDesc, End, Full, Group, Head, List, MAX_MAP_SYSTEMS, MapEntry, MapList,
+};
+pub use container::operators::pipeline::{Context, ContextTick, Ctx, Descriptor, NoSystems, Pipe};
+pub use container::operators::resources::{
+    Claim, ClaimDesc, ClaimError, ClaimShape, Idle, InjectDesc, Live, OpDesc, OpOk,
+};

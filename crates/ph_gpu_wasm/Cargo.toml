@@ -1,0 +1,23 @@
+[package]
+name = "ph_gpu_wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/v-physarum/physarum"
+description = "The WASM platform of ph_gpu: its resources and the calls on them."
+readme = "README.md"
+
+[dependencies]
+ph_beans = { path = "../ph_beans" }
+ph_derive = { path = "../ph_derive" }
+ph_gpu = { path = "../ph_gpu" }
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+undocumented_unsafe_blocks = "warn"

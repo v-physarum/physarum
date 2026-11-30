@@ -1,36 +1,60 @@
 # ph_beans
 
-A bean pipeline records resource claims (`.inject_resources`), init, maps/filters/emit, and `.build()`. [`Descriptor`](src/lib.rs) carries a single status for that chain. [`Setup::setup`](src/query/setup.rs) returns a tick only when the status is ready. Design: [`docs/sdd/design.md`](docs/sdd/design.md). Error codes: [`docs/errors.md`](docs/errors.md). Performance requirements: [`docs/performance.md`](docs/performance.md).
+A bean pipeline records resource claims (`.inject_resources`), init, maps/filters/emit, and `.build()`. [`Descriptor`](src/lib.rs) carries a single status for that chain. [`Setup::setup`](src/container/operators/build/built.rs) returns a tick only when the status is ready. Design: [`docs/sdd/design.md`](docs/sdd/design.md). Error codes: [`docs/errors.md`](docs/errors.md). Performance requirements: [`docs/performance.md`](docs/performance.md).
 
 ```rust
-use ph_beans::{At, BeanInfo, Get, Ix, Marker, Mut, Query, Setup, Tick};
+use ph_beans::{
+    At, BeanInfo, Get, Ix, Marker, Mut, No, Persist, Primitive, Property, Query, Run, Setup, Tick,
+};
 
 #[derive(Default)]
 struct Id;
 #[derive(Default)]
 struct Keys;
+#[derive(Default)]
 struct App;
+
+// A state holds a property: a named value, not a raw `u8`.
+#[derive(Default)]
+struct Count(u8);
+
+impl Property for Count {
+    type Value = u8;
+    type Kind = Primitive; // plain data
+    type Track = No; // `Yes` counts writes, so a filter can scan them
+
+    fn get_value(&self) -> &u8 {
+        &self.0
+    }
+
+    fn set_value(&mut self, value: u8) {
+        self.0 = value;
+    }
+}
 
 impl BeanInfo for Id {
     type Provides = ();
     type Injects = ();
     type Beans = ();
-    type State = u8;
+    type State = Persist<Count>;
 }
+
 
 impl BeanInfo for Keys {
     type Provides = ();
     type Injects = ();
     type Beans = ();
-    type State = u8;
+    type State = Persist<Count>;
 }
+
 
 impl BeanInfo for App {
     type Provides = (Get<Id>, Mut<Keys>);
     type Injects = ();
     type Beans = (Get<Id>, Mut<Keys>);
-    type State = u8;
+    type State = Persist<Count>;
 }
+
 
 impl At<Id> for App {
     type Ix = Ix<0>;
@@ -40,10 +64,10 @@ impl At<Keys> for App {
     type Ix = Ix<1>;
 }
 
-// `*Id::T` lends the state of `Id`; `Id::T` would lend the bean itself.
-fn boot(args: (&u8, &mut u8)) -> u8 {
+// `*Id::T` lends the property of `Id`; `Id::T` would lend the bean itself.
+fn boot(args: (&Count, &mut Count)) -> Count {
     let (id, keys) = args;
-    id.wrapping_add(*keys)
+    Count(id.0.wrapping_add(keys.0))
 }
 
 impl Setup for App {
@@ -56,9 +80,8 @@ impl Setup for App {
 }
 
 fn main() {
-    let tick = App.setup();
-    let mut instance = tick.init(()); // slots of Id and Keys, then boot once
-    tick.emit((), &mut instance, ()); // the caller lends injects; App has none
+    let mut instance = App::init(()).expect("init succeeds"); // slots of Id and Keys, then boot once
+    App::emit((), &mut instance, ()); // the caller lends injects; App has none
 }
 ```
 

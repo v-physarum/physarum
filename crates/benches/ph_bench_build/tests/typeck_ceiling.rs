@@ -10,31 +10,58 @@ use ph_bench_build::{
     Group, Growth, PassCeiling, RustcPass, Scale, Series, Solver, TYPE_CHECK_CRATE_LIMIT,
 };
 
-const USE_LINE: &str = "use ph_beans::{BeanInfo, Query, Update};\n\n";
+const USE_LINE: &str =
+    "use ph_beans::{BeanInfo, No, Persist, Primitive, Property, Query, Run, Setup, Tick};\n\n";
 const BEAN: &str = "\
+#[derive(Default)]
 struct App;
+
+struct Value(u8);
+
+impl Property for Value {
+    type Value = u8;
+    type Kind = Primitive;
+    type Track = No;
+
+    fn get_value(&self) -> &u8 {
+        &self.0
+    }
+
+    fn set_value(&mut self, value: u8) {
+        self.0 = value;
+    }
+}
 
 impl BeanInfo for App {
     type Provides = ();
     type Injects = ();
     type Beans = ();
-    type State = ();
+    type State = Persist<Value>;
 }
 
-fn idle(_: ()) {}
+
+fn idle(_: ()) -> Value {
+    Value(0)
+}
 ";
 const CHAIN_START: &str = "\
-pub fn chain() {
-    let mut built = App::query()
+impl Setup for App {
+    fn setup(self) -> impl Tick<Self> {
+        App::query()
 ";
 const CHAIN_END: &str = "\
         .init_state(idle)
-        .build();
-    Update::<App>::update(&mut built, ());
+        .build()
+    }
+}
+
+pub fn chain() {
+    let mut instance = App::init(()).expect(\"init succeeds\");
+    App::emit((), &mut instance, ());
 }
 ";
 const SYSTEM_PREFIX: &str = "fn system_";
-const SYSTEM_SUFFIX: &str = "() {}\n";
+const SYSTEM_SUFFIX: &str = "(_: ()) {}\n";
 const MAP_PREFIX: &str = "        .map(system_";
 const MAP_SUFFIX: &str = ")\n";
 /// Decimal digits of a `u32`.
@@ -86,13 +113,14 @@ fn a_growth_claim_and_a_ceiling_cannot_both_be_set() {
 fn bean_map_source_is_a_function_item_chain() {
     let source = bean_map(Scale::new(2));
     assert!(source.starts_with(USE_LINE));
-    assert!(source.contains("fn system_0() {}"));
-    assert!(source.contains("fn system_1() {}"));
+    assert!(source.contains("fn system_0(_: ()) {}"));
+    assert!(source.contains("fn system_1(_: ()) {}"));
     assert!(source.contains(".map(system_0)"));
     assert!(source.contains(".map(system_1)"));
     assert!(source.contains(".init_state(idle)"));
     assert!(source.contains(".build()"));
-    assert!(source.contains("Update::<App>::update"));
+    assert!(source.contains("impl Setup for App"));
+    assert!(source.contains("App::emit((), &mut instance, ())"));
     assert!(!source.contains('|'), "{source}");
 }
 

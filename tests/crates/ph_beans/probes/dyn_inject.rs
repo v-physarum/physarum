@@ -5,25 +5,22 @@
 
 #![allow(unused)]
 
-use ph_beans::{At, BeanInfo, Dyn, DynObject, Ix, Marker, Mut, Owned, Query, Tick, NoState};
+use ph_beans::{
+    At, BeanInfo, Dyn, DynObject, Ix, Marker, Mut, NoState, Owned, Query, Run, Setup, Tick,
+};
+use ph_derive::Module;
 
 pub trait Painter {
     fn tint(&mut self, by: u32);
 }
 
+#[derive(Module)]
 pub struct Draw(pub u32);
 
 impl Painter for Draw {
     fn tint(&mut self, by: u32) {
         self.0 = self.0.wrapping_add(by);
     }
-}
-
-impl BeanInfo for Draw {
-    type Provides = ();
-    type Injects = ();
-    type Beans = ();
-    type State = NoState;
 }
 
 impl<'a> DynObject<'a> for dyn Painter {
@@ -38,14 +35,18 @@ impl<'a> DynObject<'a> for dyn Painter {
     }
 }
 
+#[derive(Default)]
 pub struct Ui;
 
+// `Ui` injects a bean lent as a trait (`Dyn`). The macro does not support
+// that entry, so its `BeanInfo` and `At` are written by hand.
 impl BeanInfo for Ui {
     type Provides = ();
-    type Injects = Dyn<Mut<Draw>, dyn Painter>;
-    type Beans = Dyn<Mut<Draw>, dyn Painter>;
+    type Injects = Mut<Dyn<Draw, dyn Painter>>;
+    type Beans = Mut<Dyn<Draw, dyn Painter>>;
     type State = NoState;
 }
+
 
 impl At<Draw> for Ui {
     type Ix = Ix<0>;
@@ -55,12 +56,15 @@ fn tint(painter: &mut dyn Painter) {
     painter.tint(7);
 }
 
-/// The system takes `&mut dyn Painter`; the caller lends a `Draw`.
+/// The system takes `&mut dyn Painter`.
+impl Setup for Ui {
+    fn setup(self) -> impl Tick<Self> {
+        Self::query().inject_resources(Draw::MUT).map(tint).build()
+    }
+}
+
+/// The caller lends a `Draw`.
 #[unsafe(no_mangle)]
 pub fn emit_with_dyn_inject(instance: &mut Owned<NoState, ()>, draw: &mut Draw) {
-    let tick = Ui::query()
-        .inject_resources(Draw::MUT)
-        .map(tint)
-        .build();
-    Tick::<Ui>::emit(&tick, (), instance, draw);
+    Ui::emit((), instance, draw);
 }
