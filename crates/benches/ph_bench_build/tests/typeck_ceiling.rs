@@ -11,8 +11,8 @@ use ph_bench_build::{
 };
 
 const USE_LINE: &str =
-    "use ph_beans::{BeanInfo, No, Persist, Primitive, Property, Query, Run, Setup, Tick};\n\n";
-const BEAN: &str = "\
+    "use ph_data::{DataInfo, No, Persist, Primitive, Property, Query, Run, Setup, Tick};\n\n";
+const DATA: &str = "\
 #[derive(Default)]
 struct App;
 
@@ -32,10 +32,10 @@ impl Property for Value {
     }
 }
 
-impl BeanInfo for App {
+impl DataInfo for App {
     type Provides = ();
     type Injects = ();
-    type Beans = ();
+    type Entries = ();
     type State = Persist<Value>;
 }
 
@@ -93,7 +93,7 @@ fn the_type_check_ceiling_is_twenty_milliseconds() {
 
 #[test]
 fn a_growth_claim_and_a_ceiling_cannot_both_be_set() {
-    let error = Series::new("bean_map")
+    let error = Series::new("data_map")
         .group(Group::Debug)
         .scales([1, 16])
         .expect(Growth::Linear)
@@ -110,8 +110,8 @@ fn a_growth_claim_and_a_ceiling_cannot_both_be_set() {
 }
 
 #[test]
-fn bean_map_source_is_a_function_item_chain() {
-    let source = bean_map(Scale::new(2));
+fn data_map_source_is_a_function_item_chain() {
+    let source = data_map(Scale::new(2));
     assert!(source.starts_with(USE_LINE));
     assert!(source.contains("fn system_0(_: ()) {}"));
     assert!(source.contains("fn system_1(_: ()) {}"));
@@ -126,8 +126,8 @@ fn bean_map_source_is_a_function_item_chain() {
 
 #[test]
 #[ignore = "nightly rustc -Ztime-passes"]
-fn bean_map_type_check_stays_under_the_ceiling() {
-    Series::new("bean_map")
+fn data_map_type_check_stays_under_the_ceiling() {
+    Series::new("data_map")
         .group(Group::Debug)
         .scales([1, 4, 8, 16])
         .ceiling(PassCeiling::new(
@@ -136,22 +136,22 @@ fn bean_map_type_check_stays_under_the_ceiling() {
             TYPE_CHECK_CRATE_LIMIT,
         ))
         .solver(Solver::Next)
-        .render(bean_map)
+        .render(data_map)
         .check()
         .unwrap();
 }
 
-fn bean_map(scale: Scale) -> String {
+fn data_map(scale: Scale) -> String {
     let count = scale.count();
     let mut source = String::with_capacity(
         USE_LINE.len()
-            + BEAN.len()
+            + DATA.len()
             + CHAIN_START.len()
             + CHAIN_END.len()
             + STEP_CAP * count as usize,
     );
     source.push_str(USE_LINE);
-    source.push_str(BEAN);
+    source.push_str(DATA);
     for index in 0..count {
         source.push_str(SYSTEM_PREFIX);
         push_u32(&mut source, index);

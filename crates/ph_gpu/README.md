@@ -1,12 +1,12 @@
 # ph_gpu
 
-The life cycle of GPU resources over [`ph_beans`](../ph_beans/README.md): a device, then a buffer on it. The crate forbids unsafe code and depends on no platform.
+The life cycle of GPU resources over [`ph_data`](../ph_data/README.md): a device, then a buffer on it. The crate forbids unsafe code and depends on no platform.
 
 TODO: the owner has not defined the purpose of this crate past the life cycle. Submitting work and reading it back wait for systems that take arguments.
 
 ## The platform
 
-A platform crate implements `Backend`. It declares the two handles, each a property, and the calls on them. `ph_gpu` keeps a handle as the state of a resource bean and never reads it: it calls the platform.
+A platform crate implements `Backend`. It declares the two handles, each a property, and the calls on them. `ph_gpu` keeps a handle as the state of a resource data and never reads it: it calls the platform.
 
 | Item | Meaning |
 | --- | --- |
@@ -16,11 +16,11 @@ A platform crate implements `Backend`. It declares the two handles, each a prope
 | `destroy_buffer(&mut buffer, &device)` | destroys a buffer on its device, which still exists |
 | `destroy_device(&mut device)` | destroys a device |
 
-The default of a handle names nothing: the slot of a bean holds it until its init runs. A handle is destroyed by `Session::destroy` only.
+The default of a handle names nothing: the slot of a data holds it until its init runs. A handle is destroyed by `Session::destroy` only.
 
 ## The modules
 
-`Gpu<F>` is the root. It provides `Device<F>`, then `Buffer<F>`, and injects `Size`, the bean that holds the length (`Words`, `MIN_WORDS` to `MAX_WORDS`). `Buffer<F>` injects `Device<F>`. The root forwards the device, then the buffer, and its block of `Destroy` names them the other way round: the pipeline writes the order of both.
+`Gpu<F>` is the root. It provides `Device<F>`, then `Buffer<F>`, and injects `Size`, the data that holds the length (`Words`, `MIN_WORDS` to `MAX_WORDS`). `Buffer<F>` injects `Device<F>`. The root forwards the device, then the buffer, and its block of `Destroy` names them the other way round: the pipeline writes the order of both.
 
 ```text
 init:     device -> buffer

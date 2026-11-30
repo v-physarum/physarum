@@ -1,8 +1,8 @@
 //! The handles: a device and a buffer, each the serial the host gave and a
 //! length.
 //!
-//! A handle is a property, the state of a resource bean of `ph_gpu`. A
-//! serial of zero names nothing, as the slot of a bean does before its
+//! A handle is a property, the state of a resource data of `ph_gpu`. A
+//! serial of zero names nothing, as the slot of a data does before its
 //! init. The length is the limit of a device, the words of a buffer.
 
 use ph_derive::Property;

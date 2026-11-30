@@ -16,7 +16,7 @@ all = { level = "warn", priority = -1 }
 pedantic = { level = "warn", priority = -1 }
 
 [dev-dependencies]
-ph_beans = { path = "crates/ph_beans" }
+ph_data = { path = "crates/ph_data" }
 ph_bench_build = { path = "crates/benches/ph_bench_build" }
 ph_derive = { path = "crates/ph_derive" }
 ph_gpu = { path = "crates/ph_gpu" }
@@ -27,32 +27,32 @@ ph_test_errors = { path = "crates/tests/ph_test_errors" }
 ph_util_foreach = { path = "crates/util/ph_util_foreach" }
 
 [[test]]
-name = "ph_beans_dyn_view"
-path = "tests/crates/ph_beans/dyn_view.rs"
+name = "ph_data_dyn_view"
+path = "tests/crates/ph_data/dyn_view.rs"
 
 [[test]]
-name = "ph_beans_errors"
-path = "tests/crates/ph_beans/errors.rs"
+name = "ph_data_errors"
+path = "tests/crates/ph_data/errors.rs"
 
 [[test]]
-name = "ph_beans_operator_errors"
-path = "tests/crates/ph_beans/operator_errors.rs"
+name = "ph_data_operator_errors"
+path = "tests/crates/ph_data/operator_errors.rs"
 
 [[test]]
-name = "ph_beans_operators"
-path = "tests/crates/ph_beans/operators.rs"
+name = "ph_data_operators"
+path = "tests/crates/ph_data/operators.rs"
 
 [[test]]
-name = "ph_beans_perf"
-path = "tests/crates/ph_beans/perf.rs"
+name = "ph_data_perf"
+path = "tests/crates/ph_data/perf.rs"
 
 [[test]]
-name = "ph_beans_schedule"
-path = "tests/crates/ph_beans/schedule.rs"
+name = "ph_data_schedule"
+path = "tests/crates/ph_data/schedule.rs"
 
 [[test]]
-name = "ph_beans_tree"
-path = "tests/crates/ph_beans/tree.rs"
+name = "ph_data_tree"
+path = "tests/crates/ph_data/tree.rs"
 
 [[test]]
 name = "ph_derive_cases"
@@ -120,7 +120,7 @@ path = "benches/crates/ph_util_foreach/series.rs"
 resolver = "3"
 members = [
     "crates/benches/ph_bench_build",
-    "crates/ph_beans",
+    "crates/ph_data",
     "crates/ph_derive",
     "crates/ph_gpu",
     "crates/ph_gpu_wasm",

@@ -1,0 +1,11 @@
+# The library uses no interior mutability: a write through a shared borrow
+# would pass by the claims the pipelines check by types and by the change
+# count of tracked states. Tests may use these types; a test file that does
+# says so with `#![allow(clippy::disallowed_types)]`.
+disallowed-types = [
+    { path = "core::cell::Cell", reason = "no interior mutability in ph_data" },
+    { path = "core::cell::RefCell", reason = "no interior mutability in ph_data" },
+    { path = "core::cell::OnceCell", reason = "no interior mutability in ph_data" },
+    { path = "core::cell::LazyCell", reason = "no interior mutability in ph_data" },
+    { path = "core::cell::UnsafeCell", reason = "no interior mutability in ph_data" },
+]

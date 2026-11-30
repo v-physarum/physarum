@@ -1,27 +1,27 @@
-//! `#[derive(Module)]`: the arguments of `ph_beans::impl_bean!`.
+//! `#[derive(Module)]`: the arguments of `ph_data::impl_data!`.
 
 use proc_macro2::{Span, TokenStream};
 use quote::quote;
 use syn::parse::{Parse, ParseStream};
 use syn::{DeriveInput, Error, Ident, Result, Token, Type};
 
-/// The attribute that names the kind and the state of the bean.
+/// The attribute that names the kind and the state of the data.
 const CONFIG: &str = "config";
-/// The attribute that lists the beans the bean provides.
+/// The attribute that lists the data the data provides.
 const PROVIDE: &str = "provide";
-/// The attribute that lists the beans the bean injects.
+/// The attribute that lists the data the data injects.
 const INJECT: &str = "inject";
-/// The attribute that lists the operators the bean applies.
+/// The attribute that lists the operators the data applies.
 const OPERATORS: &str = "operators";
-/// The `type` of a bean that is applied by other beans.
+/// The `type` of a data that is applied by other data.
 const OPERATOR: &str = "operator";
 /// The key of the state in `config`.
 const STATE: &str = "state";
 
-/// What `type` says of a bean.
+/// What `type` says of a data.
 #[derive(Default)]
 enum Kind {
-    /// No `type`: a bean, with a pipeline (`Setup`) or none.
+    /// No `type`: a data, with a pipeline (`Setup`) or none.
     #[default]
     Plain,
     /// `type = operator`: it has a pipeline (`Operator`), provides nothing
@@ -32,9 +32,9 @@ enum Kind {
 /// What `#[config(…)]` says.
 #[derive(Default)]
 struct Config {
-    /// The kind of the bean.
+    /// The kind of the data.
     kind: Kind,
-    /// The state the bean owns, when it names one.
+    /// The state the data owns, when it names one.
     state: Option<Type>,
 }
 
@@ -66,7 +66,7 @@ impl Parse for Config {
     }
 }
 
-/// The lists a bean declares.
+/// The lists a data declares.
 #[derive(Default)]
 struct Lists {
     /// `#[provide(…)]`, with the place it was written at.
@@ -77,7 +77,7 @@ struct Lists {
     operators: Option<TokenStream>,
 }
 
-/// An operator has no slot in the bean that applies it: it provides nothing
+/// An operator has no slot in the data that applies it: it provides nothing
 /// and keeps no state.
 fn check_operator(config: &Config, lists: &Lists) -> Result<()> {
     if let Some(state) = &config.state {
@@ -86,13 +86,13 @@ fn check_operator(config: &Config, lists: &Lists) -> Result<()> {
     }
     if let Some((span, _)) = &lists.provides {
         let message =
-            "an operator provides no bean: remove `#[provide(…)]` beside `type = operator`";
+            "an operator provides no data: remove `#[provide(…)]` beside `type = operator`";
         return Err(Error::new(*span, message));
     }
     Ok(())
 }
 
-/// The call of `impl_bean!` for one struct.
+/// The call of `impl_data!` for one struct.
 pub(crate) fn expand(input: &DeriveInput) -> Result<TokenStream> {
     let mut config = Config::default();
     let mut lists = Lists::default();
@@ -120,7 +120,7 @@ pub(crate) fn expand(input: &DeriveInput) -> Result<TokenStream> {
     let parameters = &input.generics.params;
     let state = config
         .state
-        .map_or_else(|| quote!(::ph_beans::NoState), |state| quote!(#state));
+        .map_or_else(|| quote!(::ph_data::NoState), |state| quote!(#state));
     let provides = lists.provides.map(|(_, provides)| provides);
     let injects = lists.injects;
     let operators = lists
@@ -128,7 +128,7 @@ pub(crate) fn expand(input: &DeriveInput) -> Result<TokenStream> {
         .map(|operators| quote!(operators = (#operators),));
 
     Ok(quote! {
-        ::ph_beans::impl_bean!(
+        ::ph_data::impl_data!(
             name = #name #arguments,
             generics = [#parameters],
             provides = (#provides),

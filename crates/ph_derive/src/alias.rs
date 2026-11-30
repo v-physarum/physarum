@@ -1,4 +1,4 @@
-//! `#[alias]`: a trait whose methods name operators becomes the trait a bean
+//! `#[alias]`: a trait whose methods name operators becomes the trait a data
 //! calls in its `setup`.
 
 use proc_macro2::TokenStream;
@@ -40,16 +40,16 @@ pub(crate) fn expand(mut item: ItemTrait) -> Result<TokenStream> {
         if !by_value {
             return Err(Error::new_spanned(&method.sig, "the method takes `self`"));
         }
-        method.sig.output = parse_quote!(-> <Self as ::ph_beans::ApplyStep<#operator>>::Out);
+        method.sig.output = parse_quote!(-> <Self as ::ph_data::ApplyStep<#operator>>::Out);
         method
             .sig
             .generics
             .make_where_clause()
             .predicates
-            .push(parse_quote!(Self: ::ph_beans::ApplyStep<#operator>));
+            .push(parse_quote!(Self: ::ph_data::ApplyStep<#operator>));
         method.default = Some(parse_quote!({
             let operator: #operator = #body;
-            ::ph_beans::ApplyStep::apply(self, operator)
+            ::ph_data::ApplyStep::apply(self, operator)
         }));
     }
     item.supertraits.push(parse_quote!(Sized));
@@ -58,6 +58,6 @@ pub(crate) fn expand(mut item: ItemTrait) -> Result<TokenStream> {
         #item
 
         // Generics: `E` event, `C` context.
-        impl<E, C> #name for ::ph_beans::Init<E, C> {}
+        impl<E, C> #name for ::ph_data::Init<E, C> {}
     })
 }

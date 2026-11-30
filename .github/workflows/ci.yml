@@ -82,6 +82,6 @@ jobs:
       - name: Install nightly
         run: rustup toolchain install nightly --profile minimal
 
-      # The generated user crate depends on ph_beans from this checkout.
+      # The generated user crate depends on ph_data from this checkout.
       - name: Type-check ceiling
         run: cargo test -p ph_bench_build --test typeck_ceiling -- --ignored --nocapture

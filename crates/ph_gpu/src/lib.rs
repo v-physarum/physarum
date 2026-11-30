@@ -6,7 +6,7 @@
 //!
 //! A platform crate implements [`Backend`]: it declares the handles and
 //! the calls that make and destroy them. This crate declares the resource
-//! beans that keep the handles, so a buffer is made after its device and
+//! data that keep the handles, so a buffer is made after its device and
 //! destroyed before it, when the session is destroyed.
 
 #![forbid(unsafe_code)]
@@ -20,6 +20,6 @@ pub use api::{
     BUFFER_CREATION_FAILED, Backend, DEVICE_UNAVAILABLE, INVALID_HANDLE, INVALID_LENGTH,
 };
 pub use modules::{Buffer, Device, Gpu};
-pub use ph_beans::ErrorCode;
+pub use ph_data::ErrorCode;
 pub use session::Session;
 pub use size::{MAX_WORDS, MIN_WORDS, Size, Words};

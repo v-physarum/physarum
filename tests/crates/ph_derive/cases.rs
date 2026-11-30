@@ -1,4 +1,4 @@
-//! Beans and properties declared with the derives, used as a module uses
+//! Data and properties declared with the derives, used as a module uses
 //! them: a pipeline is built, an instance is made, and what it wrote is read.
 
 #![forbid(unsafe_code)]
@@ -6,7 +6,7 @@
 
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use ph_beans::{Marker, Persist, Query, Run, Setup, Slot, Tick};
+use ph_data::{Marker, Persist, Query, Run, Setup, Slot, Tick};
 use ph_derive::{Module, Property};
 
 /// A number a system writes.
@@ -38,7 +38,7 @@ struct Fourth;
 #[config(state = Persist<Step>)]
 struct Clock;
 
-/// The bean every module here injects: the test reads what was written.
+/// The data every module here injects: the test reads what was written.
 #[derive(Default, Module)]
 #[config(state = Persist<Num>)]
 struct Out;
@@ -56,12 +56,12 @@ const SECOND: u32 = 20;
 const THIRD: u32 = 300;
 const FOURTH: u32 = 4000;
 
-/// A module at the limit: four provided beans.
+/// A module at the limit: four provided data.
 #[derive(Default, Module)]
 #[provide(First::MUT, Second::MUT, Third::MUT, Fourth::MUT)]
 struct Four;
 
-/// What a system of `Four` sees: its four beans, in the order it lists them.
+/// What a system of `Four` sees: its four data, in the order it lists them.
 type FourSeen<'a> = (((&'a mut Num, &'a mut Num), &'a mut Num), &'a mut Num);
 
 fn fill(args: FourSeen<'_>) {
@@ -76,7 +76,7 @@ fn fill(args: FourSeen<'_>) {
 /// no slot of its own to read.
 static READ_BACK: AtomicU32 = AtomicU32::new(0);
 
-/// Reads back what `fill` wrote: each bean kept its own value.
+/// Reads back what `fill` wrote: each data kept its own value.
 fn read_back(args: FourSeen<'_>) {
     let (((first, second), third), fourth) = args;
     READ_BACK.fetch_add(1, Ordering::Relaxed);
@@ -96,10 +96,10 @@ impl Setup for Four {
     }
 }
 
-// Each bean has its own slot: four different writes are read back as four
+// Each data has its own slot: four different writes are read back as four
 // different values.
 #[test]
-fn a_derived_module_of_four_beans_keeps_each_bean_apart() {
+fn a_derived_module_of_four_data_keeps_each_data_apart() {
     let mut instance = Four::init(()).expect("init succeeds");
     Four::emit((), &mut instance, ());
     assert_eq!(READ_BACK.load(Ordering::Relaxed), 1);

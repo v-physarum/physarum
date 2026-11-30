@@ -1,5 +1,5 @@
 //! Operators declared with the derives: `type = operator`, `#[operators(…)]`
-//! on the bean that applies them, and a name from `#[alias]`.
+//! on the data that applies them, and a name from `#[alias]`.
 
 #![forbid(unsafe_code)]
 #![allow(missing_docs)]
@@ -7,7 +7,7 @@
 use std::marker::PhantomData;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use ph_beans::{
+use ph_data::{
     Bit, EventInfo, EventReg, Marker, On, Operator, Persist, Query, Run, Setup, Slot, SlotOf, Tick,
 };
 use ph_derive::{Module, Property, alias};
@@ -59,7 +59,7 @@ impl SlotOf<Events> for Bit<1> {
     type Owner = Resize;
 }
 
-/// What a bean holds before a system writes it.
+/// What a data holds before a system writes it.
 const UNWRITTEN: u32 = 0;
 
 /// A slot of `Out` the test owns and lends.
@@ -190,9 +190,9 @@ impl Setup for Wide {
 /// What `show` adds to `Out` after one `paint`.
 const SHOWN_PAINTED: u32 = 2;
 
-// A bean lists several operators, and one trait gives them their names.
+// A data lists several operators, and one trait gives them their names.
 #[test]
-fn a_bean_declares_several_operators() {
+fn a_data_declares_several_operators() {
     let mut out = out();
     let mut instance = Wide::init(&mut out).expect("init succeeds");
     Wide::emit((), &mut instance, &mut out);
@@ -260,7 +260,7 @@ impl Setup for Meter {
 /// What `count` leaves in `Out` after one emit of `Frame`.
 const COUNTED_ONCE: u32 = 1;
 
-// An argument of a named step picks the operator: the bean declares the
+// An argument of a named step picks the operator: the data declares the
 // operator with that argument, and it runs under the filter it names.
 #[test]
 fn an_argument_of_a_named_step_picks_the_operator() {
@@ -296,7 +296,7 @@ impl Operator for Peek {
 /// How often `seen` ran after one emit.
 const SEEN_ONCE: u32 = 1;
 
-// A derived operator is a bean with a pipeline: it runs alone.
+// A derived operator is a data with a pipeline: it runs alone.
 #[test]
 fn a_derived_operator_runs_without_a_host() {
     let visual = Slot::new(Visual, Persist::new(Alpha(UNWRITTEN)));

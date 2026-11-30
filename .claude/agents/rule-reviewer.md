@@ -12,8 +12,8 @@ surrounding code a rule depends on.
 The rules are not copied here. Read them from their source every time:
 
 - `AGENTS.md` at the repository root: rules 1 through 9 and AG-01 through AG-06.
-- For files under `crates/ph_beans/`: the numbered rules in
-  `crates/ph_beans/docs/sdd/design.md` as well.
+- For files under `crates/ph_data/`: the numbered rules in
+  `crates/ph_data/docs/sdd/design.md` as well.
 
 Read the rule text, not only the headings. Check every rule against every
 changed file. Formatting and Clippy lints are checked elsewhere; skip them.

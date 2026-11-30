@@ -5,7 +5,7 @@ edition = "2024"
 rust-version = "1.100"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/v-physarum/physarum"
-description = "Derives for ph_beans: Module and Property, and the attribute alias."
+description = "Derives for ph_data: Module and Property, and the attribute alias."
 readme = "README.md"
 
 [lib]

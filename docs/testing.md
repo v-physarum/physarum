@@ -33,7 +33,7 @@ Benchmarks use hyperfine.
 ## Where tests live
 
 - All crate tests live under `/tests/crates/{crate_name}/`.
-- The directory name matches the crate under test (`ph_beans` → `tests/crates/ph_beans/`).
+- The directory name matches the crate under test (`ph_data` → `tests/crates/ph_data/`).
 - Register each test file from the workspace root `Cargo.toml` with a `[[test]]` entry that points at that path.
 - Do not put integration tests inside the crate's own `tests/` directory.
 - Do not test private items, `pub(crate)` helpers, or module structure that is not part of the public API.
@@ -49,7 +49,7 @@ Tests and benchmarks call only the public API of the crate under test.
 
 A test is a case a user of the crate would write, not a table of what the crate computes inside.
 
-- Declare the types the way a user does. For `ph_beans` that is the derives of `ph_derive` (`#[derive(Module)]`, `#[derive(Property)]`); they expand to the macros of the crate (`impl_bean!`, `impl_property!`), so one declaration tests both.
+- Declare the types the way a user does. For `ph_data` that is the derives of `ph_derive` (`#[derive(Module)]`, `#[derive(Property)]`); they expand to the macros of the crate (`impl_data!`, `impl_property!`), so one declaration tests both.
 - Use the crate the way a user does: build the pipeline in `Setup::setup`, make an instance, emit, and assert what the user can observe (a state, a count, the order of calls).
 - A compile-time failure is the same case with the mistake in it, as an `ErrorTester` probe.
 - Do not write a helper whose only job is to compare an associated type or a status of the crate (`claim_descriptor::<…>()`, `provides_descriptor::<…>()`), and do not repeat one assertion for every list length. A user does not write that code, and it pins the internals a refactor must be free to change.
@@ -80,7 +80,7 @@ Path: `crates/tests/ph_test_errors/`. Public entry: `ErrorTester`.
 - Probe with `ErrorTester::source(…)` or `ErrorTester::file(…)`.
 - Link the crate under test with `.extern_crate(name, path)` when the probe needs it.
 - Assert with `.assert_code("…")` and/or `.assert_description("…")`.
-- Match the codes documented for that crate (for example `crates/ph_beans/docs/errors.md`).
+- Match the codes documented for that crate (for example `crates/ph_data/docs/errors.md`).
 
 See also `crates/tests/ph_test_errors/README.md`.
 

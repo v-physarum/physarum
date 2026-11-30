@@ -4,7 +4,7 @@
 //! TODO: the owner has not defined the purpose of this crate past the life
 //! cycle of a device and a buffer.
 //!
-//! A handle is a pair of numbers, the state of a resource bean of
+//! A handle is a pair of numbers, the state of a resource data of
 //! `ph_gpu`: no pointer is kept. On `wasm32` the host is the browser,
 //! reached through the imports in `web`: they take serials and counts, no
 //! memory. On any other target the host is a reference that keeps the

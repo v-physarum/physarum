@@ -1,4 +1,4 @@
-//! `#[derive(Property)]`: the arguments of `ph_beans::impl_property!`.
+//! `#[derive(Property)]`: the arguments of `ph_data::impl_property!`.
 
 use proc_macro2::TokenStream;
 use quote::quote;
@@ -54,13 +54,13 @@ pub(crate) fn expand(input: &DeriveInput) -> Result<TokenStream> {
     };
     let value = &field.ty;
     let track = if tracked {
-        quote!(::ph_beans::Yes)
+        quote!(::ph_data::Yes)
     } else {
-        quote!(::ph_beans::No)
+        quote!(::ph_data::No)
     };
 
     Ok(quote! {
-        ::ph_beans::impl_property!(name = #name, value = #value, track = #track);
+        ::ph_data::impl_property!(name = #name, value = #value, track = #track);
     })
 }
 

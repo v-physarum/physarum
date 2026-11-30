@@ -1,6 +1,6 @@
 //! What a platform implements: its handles and the calls on them.
 
-use ph_beans::{ErrorCode, No, Primitive, Property};
+use ph_data::{ErrorCode, No, Primitive, Property};
 
 use crate::size::Words;
 
@@ -14,7 +14,7 @@ pub const INVALID_LENGTH: ErrorCode = ErrorCode(3);
 pub const INVALID_HANDLE: ErrorCode = ErrorCode(4);
 
 /// A platform: the handles it declares, how it makes them and how it
-/// destroys them. A handle is a property, the state of a resource bean;
+/// destroys them. A handle is a property, the state of a resource data;
 /// its default names nothing.
 pub trait Backend: 'static {
     /// The handle of a device.

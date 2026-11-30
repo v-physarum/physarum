@@ -1,6 +1,6 @@
 //! One device and one buffer on it.
 
-use ph_beans::{ErrorCode, Nested, NoState, Owned, Run, Slot};
+use ph_data::{ErrorCode, Nested, NoState, Owned, Run, Slot};
 
 use crate::api::Backend;
 use crate::modules::{Buffer, Device, Gpu};

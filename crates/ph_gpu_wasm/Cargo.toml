@@ -9,7 +9,7 @@ description = "The WASM platform of ph_gpu: its resources and the calls on them.
 readme = "README.md"
 
 [dependencies]
-ph_beans = { path = "../ph_beans" }
+ph_data = { path = "../ph_data" }
 ph_derive = { path = "../ph_derive" }
 ph_gpu = { path = "../ph_gpu" }
 

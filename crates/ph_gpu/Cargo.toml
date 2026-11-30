@@ -5,11 +5,11 @@ edition = "2024"
 rust-version = "1.100"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/v-physarum/physarum"
-description = "The life cycle of GPU resources over ph_beans: a device and a buffer on it."
+description = "The life cycle of GPU resources over ph_data: a device and a buffer on it."
 readme = "README.md"
 
 [dependencies]
-ph_beans = { path = "../ph_beans" }
+ph_data = { path = "../ph_data" }
 ph_derive = { path = "../ph_derive" }
 
 [lints.rust]

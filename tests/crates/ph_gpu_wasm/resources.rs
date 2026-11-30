@@ -65,7 +65,7 @@ fn two_sessions_keep_their_own_resources() {
     assert_eq!(live(), NOTHING);
 }
 
-// The handle of a bean names nothing before its init: the platform makes
+// The handle of a data names nothing before its init: the platform makes
 // no buffer on it and destroys nothing for it.
 #[test]
 fn a_handle_that_names_nothing_is_refused() {

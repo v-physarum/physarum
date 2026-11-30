@@ -1,6 +1,6 @@
 //! The length of a buffer, in words.
 
-use ph_beans::{ErrorCode, Persist, Slot};
+use ph_data::{ErrorCode, Persist, Slot};
 use ph_derive::{Module, Property};
 
 use crate::api::INVALID_LENGTH;
@@ -43,7 +43,7 @@ impl Words {
     }
 }
 
-/// The bean that holds the length of the buffer. The caller owns its slot
+/// The data that holds the length of the buffer. The caller owns its slot
 /// and lends it to the modules.
 #[derive(Default, Module)]
 #[config(state = Persist<Words>)]

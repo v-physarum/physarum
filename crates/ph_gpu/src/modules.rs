@@ -2,8 +2,8 @@
 
 use core::marker::PhantomData;
 
-use ph_beans::{
-    At, BeanInfo, Destroy, ErrorCode, Get, Ix, Marker, Mut, NoState, Persist, Query, Setup, Tick,
+use ph_data::{
+    At, DataInfo, Destroy, ErrorCode, Get, Ix, Marker, Mut, NoState, Persist, Query, Setup, Tick,
 };
 
 use crate::api::Backend;
@@ -20,12 +20,12 @@ pub struct Device<F>(PhantomData<fn() -> F>);
 /// Generics: `F` the platform.
 pub struct Buffer<F>(PhantomData<fn() -> F>);
 
-// `impl_bean!` takes no generic bean in its lists, so the three modules
+// `impl_data!` takes no generic data in its lists, so the three modules
 // are declared by hand. Generics: `F` the platform.
-impl<F: Backend> BeanInfo for Gpu<F> {
+impl<F: Backend> DataInfo for Gpu<F> {
     type Provides = (Mut<Buffer<F>>, Mut<Device<F>>);
     type Injects = Get<Size>;
-    type Beans = (Mut<Buffer<F>>, Mut<Device<F>>, Get<Size>);
+    type Entries = (Mut<Buffer<F>>, Mut<Device<F>>, Get<Size>);
     type State = NoState;
 }
 
@@ -45,10 +45,10 @@ impl<F: Backend> At<Size> for Gpu<F> {
 }
 
 // Generics: `F` the platform.
-impl<F: Backend> BeanInfo for Device<F> {
+impl<F: Backend> DataInfo for Device<F> {
     type Provides = ();
     type Injects = Get<Size>;
-    type Beans = (Get<Size>,);
+    type Entries = (Get<Size>,);
     type State = Persist<F::Device>;
 }
 
@@ -58,10 +58,10 @@ impl<F: Backend> At<Size> for Device<F> {
 }
 
 // Generics: `F` the platform.
-impl<F: Backend> BeanInfo for Buffer<F> {
+impl<F: Backend> DataInfo for Buffer<F> {
     type Provides = ();
     type Injects = (Get<Device<F>>, Get<Size>);
-    type Beans = (Get<Device<F>>, Get<Size>);
+    type Entries = (Get<Device<F>>, Get<Size>);
     type State = Persist<F::Buffer>;
 }
 

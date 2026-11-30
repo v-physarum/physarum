@@ -16,7 +16,7 @@ pub struct Buffer([u32; 2]);
 
 Each is a pair of numbers: the serial the host gave, and a length (the limit of a device, the words of a buffer). No pointer is kept. The only `unsafe` blocks are the calls of the browser imports in `web.rs`, which take serials and counts, no memory.
 
-- Serial zero names nothing: it is the default, what the slot of a bean holds before its init.
+- Serial zero names nothing: it is the default, what the slot of a data holds before its init.
 - A call on a handle that names nothing does nothing: `create_buffer` returns `INVALID_HANDLE`, `limit` and `words` give `None`, a destroy is skipped.
 - A destroyed handle names nothing, so a second destroy does nothing.
 
@@ -31,7 +31,7 @@ Each is a pair of numbers: the serial the host gave, and a length (the limit of 
 
 ## Not ported yet
 
-Uploading input, dispatching and reading back, and the browser example, wait for systems that take arguments in `ph_beans`.
+Uploading input, dispatching and reading back, and the browser example, wait for systems that take arguments in `ph_data`.
 
 ## License
 

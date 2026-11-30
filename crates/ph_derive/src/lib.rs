@@ -1,7 +1,7 @@
-//! Derives for `ph_beans`.
+//! Derives for `ph_data`.
 //!
 //! Each derive reads the attributes of a struct and expands to one macro of
-//! `ph_beans`: [`Module`] to `impl_bean!`, [`Property`] to `impl_property!`.
+//! `ph_data`: [`Module`] to `impl_data!`, [`Property`] to `impl_property!`.
 //! The macros hold the rules; a derive only passes its arguments by name.
 //! The attribute [`macro@alias`] gives an operator its name in a pipeline.
 
@@ -14,19 +14,19 @@ mod property;
 use proc_macro::TokenStream;
 use syn::{DeriveInput, ItemTrait, parse_macro_input};
 
-/// Declares a bean: `BeanInfo`, and one `At` per bean it holds.
+/// Declares a data: `DataInfo`, and one `At` per data it holds.
 ///
-/// - `#[provide(Id::T, Keys::MUT)]` lists the beans it provides, by their
+/// - `#[provide(Id::T, Keys::MUT)]` lists the data it provides, by their
 ///   markers.
-/// - `#[inject(Tally::MUT)]` lists the beans it takes from its parent.
+/// - `#[inject(Tally::MUT)]` lists the data it takes from its parent.
 /// - `#[config(state = Persist<Count>)]` names its state. Without `state`
-///   the bean owns none. Whether it has a pipeline is its `Setup` impl,
+///   the data owns none. Whether it has a pipeline is its `Setup` impl,
 ///   not the derive.
-/// - `#[config(type = operator)]` says the bean is an operator: it has a
-///   pipeline (it implements `Operator`), and other beans apply it. Its
+/// - `#[config(type = operator)]` says the data is an operator: it has a
+///   pipeline (it implements `Operator`), and other data apply it. Its
 ///   `#[inject(…)]` is its use list. It takes no `state` and no
 ///   `#[provide(…)]`.
-/// - `#[operators(Fade, Paint)]` lists the operators the bean applies.
+/// - `#[operators(Fade, Paint)]` lists the operators the data applies.
 ///
 /// ```ignore
 /// #[derive(Default, Module)]
@@ -47,7 +47,7 @@ pub fn derive_module(input: TokenStream) -> TokenStream {
 ///
 /// `#[primitive(tracked = true)]` counts its writes, so a filter can scan
 /// them. Without an attribute the property is not tracked. A value that
-/// owns something outside itself is the handle of a resource bean: its
+/// owns something outside itself is the handle of a resource data: its
 /// pipeline releases it (`.release_state`).
 ///
 /// ```ignore

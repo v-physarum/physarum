@@ -1,14 +1,14 @@
 # ph_derive
 
-Derives for [`ph_beans`](../ph_beans/README.md). Each derive reads the attributes of a struct and expands to one macro of `ph_beans`; the macro holds the rules. The attribute `#[alias]` gives an operator its name in a pipeline.
+Derives for [`ph_data`](../ph_data/README.md). Each derive reads the attributes of a struct and expands to one macro of `ph_data`; the macro holds the rules. The attribute `#[alias]` gives an operator its name in a pipeline.
 
 | Derive | Expands to | Attributes |
 | --- | --- | --- |
-| `Module` | `ph_beans::impl_bean!` | `#[config(type = operator, state = …)]`, `#[provide(…)]`, `#[inject(…)]`, `#[operators(…)]` |
-| `Property` | `ph_beans::impl_property!` | `#[primitive(tracked = …)]` |
+| `Module` | `ph_data::impl_data!` | `#[config(type = operator, state = …)]`, `#[provide(…)]`, `#[inject(…)]`, `#[operators(…)]` |
+| `Property` | `ph_data::impl_property!` | `#[primitive(tracked = …)]` |
 
 ```rust
-use ph_beans::Persist;
+use ph_data::Persist;
 use ph_derive::{Module, Property};
 
 #[derive(Default, Property)]
@@ -29,21 +29,21 @@ struct App;
 
 ## Module
 
-- `#[provide(Id::T, Keys::MUT)]` lists the beans the bean provides, by their markers.
-- `#[inject(Tally::MUT)]` lists the beans it takes from its parent: none, one or two.
-- Whether the bean has a pipeline is its own `Setup` impl, not an attribute.
-- `#[config(state = Persist<Count>)]` names its state. Without it the bean owns none (`NoState`).
-- `#[config(type = operator)]` says the bean is an operator: it has a pipeline of its own (it implements `Operator`), and other beans apply it. Its `#[inject(…)]` is its use list, the beans of its host it reads and writes. An operator has no slot in its host, so `state` and `#[provide(…)]` beside it are refused.
-- `#[operators(Fade, Paint)]` lists the operators the bean applies. A bean that cannot lend an operator the beans it uses is refused here.
+- `#[provide(Id::T, Keys::MUT)]` lists the data the data provides, by their markers.
+- `#[inject(Tally::MUT)]` lists the data it takes from its parent: none, one or two.
+- Whether the data has a pipeline is its own `Setup` impl, not an attribute.
+- `#[config(state = Persist<Count>)]` names its state. Without it the data owns none (`NoState`).
+- `#[config(type = operator)]` says the data is an operator: it has a pipeline of its own (it implements `Operator`), and other data apply it. Its `#[inject(…)]` is its use list, the data of its host it reads and writes. An operator has no slot in its host, so `state` and `#[provide(…)]` beside it are refused.
+- `#[operators(Fade, Paint)]` lists the operators the data applies. A data that cannot lend an operator the data it uses is refused here.
 
-The bean list is the provides, then the injects. Each bean gets its slot in that order, so no index is written by hand. Today a module holds at most four beans, and at most three when it injects one; the limit is to grow to sixteen.
+The data list is the provides, then the injects. Each data gets its slot in that order, so no index is written by hand. Today a module holds at most four data, and at most three when it injects one; the limit is to grow to sixteen.
 
-An inject lent as a trait (`Dyn`) is not supported: declare that bean by hand.
+An inject lent as a trait (`Dyn`) is not supported: declare that data by hand.
 
 ## Operators and `#[alias]`
 
 ```rust
-use ph_beans::{Marker, Operator, Persist, Query, Setup, Tick};
+use ph_data::{Marker, Operator, Persist, Query, Setup, Tick};
 use ph_derive::{Module, Property, alias};
 
 #[derive(Default, Property)]
@@ -57,7 +57,7 @@ fn count(out: &mut Num) {
     out.0 += 1;
 }
 
-/// Counts in the `Out` of the bean that applies it.
+/// Counts in the `Out` of the data that applies it.
 #[derive(Default, Module)]
 #[config(type = operator)]
 #[inject(Out::MUT)]
@@ -102,7 +102,7 @@ The struct is a newtype: a tuple struct with one field, the value.
 
 ## Resource
 
-There is no derive for a resource: it is a bean. `#[config(state = Persist<Handle>)]` declares one, and its pipeline releases the handle with `.release_state`.
+There is no derive for a resource: it is a data. `#[config(state = Persist<Handle>)]` declares one, and its pipeline releases the handle with `.release_state`.
 
 ## Events
 

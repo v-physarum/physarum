@@ -7,7 +7,7 @@
 use ph_proc_macro_dylib::proc_macro_library;
 use ph_test_errors::ErrorTester;
 
-#[path = "../ph_beans/library.rs"]
+#[path = "../ph_data/library.rs"]
 mod library;
 
 use library::{CRATE, library};
@@ -15,11 +15,11 @@ use library::{CRATE, library};
 /// The crate of the derives.
 const DERIVE: &str = "ph_derive";
 
-/// The imports and the beans the probes share: a number, and five beans
+/// The imports and the data the probes share: a number, and five data
 /// that keep one.
 const PRELUDE: &str = "
 #![allow(unused)]
-use ph_beans::{Marker, Persist, Query, Setup, Tick};
+use ph_data::{Marker, Persist, Query, Setup, Tick};
 use ph_derive::{Module, Property};
 #[derive(Default, Property)] struct Num(u32);
 #[derive(Default, Module)] #[config(state = Persist<Num>)] struct First;
@@ -55,7 +55,7 @@ fn a_property_attribute_names_tracked() {
 }
 
 #[test]
-fn a_config_type_that_is_not_a_kind_of_bean_is_refused() {
+fn a_config_type_that_is_not_a_kind_of_data_is_refused() {
     fail(
         "#[derive(Module)] #[config(type = service)] struct App;",
         "expected `type = operator`",
@@ -70,7 +70,7 @@ fn a_config_key_other_than_type_or_state_is_refused() {
     );
 }
 
-// An operator has no slot in the bean that applies it.
+// An operator has no slot in the data that applies it.
 #[test]
 fn a_derived_operator_with_a_state_is_refused() {
     fail(
@@ -83,16 +83,16 @@ fn a_derived_operator_with_a_state_is_refused() {
 fn a_derived_operator_with_a_provide_is_refused() {
     fail(
         "#[derive(Default, Module)] #[config(type = operator)] #[provide(First::MUT)] struct Fade;",
-        "an operator provides no bean",
+        "an operator provides no data",
     );
 }
 
-// The bean that applies an operator lists it: without the list the call is
+// The data that applies an operator lists it: without the list the call is
 // refused, by its name as by the step.
 #[test]
-fn a_derived_bean_that_does_not_list_an_operator_is_pipeline_error_15() {
+fn a_derived_data_that_does_not_list_an_operator_is_pipeline_error_15() {
     fail(
-        "use ph_beans::Operator;
+        "use ph_data::Operator;
          #[derive(Default, Module)] #[config(type = operator)] #[inject(First::MUT)] struct Fade;
          impl Operator for Fade { fn setup(self) -> impl Tick<Self> { Self::query().build() } }
          #[ph_derive::alias] trait DoFade { fn fade(self) -> Fade { Fade } }
@@ -152,12 +152,12 @@ fn an_alias_trait_with_an_item_that_is_not_a_method_is_refused() {
     );
 }
 
-// Four beans is the limit; `cases.rs` runs a module of four.
+// Four data is the limit; `cases.rs` runs a module of four.
 #[test]
-fn a_derived_module_of_five_beans_is_refused() {
+fn a_derived_module_of_five_data_is_refused() {
     fail(
         "#[derive(Module)] #[provide(First::T, Second::T, Third::T, Fourth::T, Fifth::T)] struct App;",
-        "a module holds at most four beans",
+        "a module holds at most four data",
     );
 }
 
